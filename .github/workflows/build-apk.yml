@@ -1,0 +1,56 @@
+name: Build Palermo Drive APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          for f in index.html manifest.webmanifest favicon.ico palermo-data.js props-data.js context-data.js; do
+            if [ -f "$f" ]; then
+              cp "$f" www/
+            fi
+          done
+          for d in src assets world; do
+            if [ -d "$d" ]; then
+              cp -r "$d" www/
+            fi
+          done
+
+      - name: Install Capacitor & add Android
+        run: |
+          npm init -y >/dev/null 2>&1 || true
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+          npx cap copy android
+          npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: palermo-drive-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
