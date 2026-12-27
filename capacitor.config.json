@@ -1,0 +1,8 @@
+{
+  "appId": "it.palermodrive.singleplayer",
+  "appName": "Palermo Drive",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
